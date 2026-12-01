@@ -11,6 +11,7 @@ import {
   REACT_DOM_TYPING_LIB,
   REACT_NATIVE_TYPING_LIB,
   REACT_TYPING_LIB,
+  TEST_RUNNER_TYPING_LIB,
 } from '../../../shared/data/packageTypings';
 import { formatSnippetPreview } from '../../../shared/data/snippets';
 import {
@@ -128,6 +129,10 @@ export function syncPackageTypings(framework: Framework, dependencies: Installed
   const libs: Array<{ uri: string; content: string }> = [
     { uri: 'file:///node_modules/@types/react/index.d.ts', content: REACT_TYPING_LIB },
     { uri: 'file:///node_modules/@types/react-dom/index.d.ts', content: REACT_DOM_TYPING_LIB },
+    {
+      uri: 'file:///node_modules/@types/codebench-test/index.d.ts',
+      content: TEST_RUNNER_TYPING_LIB,
+    },
   ];
 
   if (framework === 'react-native' || dependencies['react-native-web']) {
@@ -393,6 +398,7 @@ export function registerCodeBenchProviders(ctx: MonacoRuntimeContext): () => voi
               detail: ` ${snip.title}`,
               description: importSummary ? `auto-import` : snip.category,
             },
+            filterText: `${snip.trigger} ${snip.title}`,
             kind: monaco.languages.CompletionItemKind.Snippet,
             insertText: snip.body,
             insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,

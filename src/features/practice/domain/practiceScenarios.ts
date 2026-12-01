@@ -40,9 +40,10 @@ export const PRACTICE_TUTORIAL_STEPS: PracticeTutorialStep[] = [
     step: 2,
     title: 'Step 2 — Explore the editor',
     summary:
-      'Edit TypeScript starter code with syntax highlighting, IntelliSense, formatting, and file tabs.',
+      'Edit TypeScript starter code with syntax highlighting, snippet shortcuts, IntelliSense, formatting, and file tabs.',
     details: [
       'Use the file tabs above the editor to inspect /App.tsx and /App.test.tsx.',
+      'Type snippet shortcuts like `state`, `effect`, `rnf`, or `props` (then press Tab or Enter, or Ctrl+Space) to scaffold hooks and components with auto-imports.',
       'Click Format to apply Prettier formatting, or introduce a typo to see inline diagnostics.',
     ],
     recommendedTab: 'diagnostics',
@@ -112,8 +113,14 @@ interface GreetingProps {
   name: string;
 }
 
+/**
+ * Practice Snippet Showcase (type trigger + press Tab/Enter, or press Ctrl+Space):
+ * - Hooks:      \`state\` (useState), \`effect\` (useEffect), \`memo\`, \`callback\`, \`ref\`
+ * - Components: \`rnf\` (React Native Component), \`component\` (Memoized), \`props\`
+ */
 function Greeting({ name }: GreetingProps) {
-  // Implement the greeting
+  // Implement the greeting — render <Text>Hello, {name}!</Text> inside <View>.
+  // Optional: type \`state\` or \`rnf\` on a new line below to insert a hook/component snippet with auto-imports.
   return <View />;
 }
 

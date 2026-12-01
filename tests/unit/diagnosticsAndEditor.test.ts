@@ -1,3 +1,4 @@
+import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { prepareSandpackFiles } from '../../src/features/code-execution/infrastructure/sandpackAdapter';
 import {
@@ -9,7 +10,9 @@ import {
 } from '../../src/features/diagnostics/infrastructure/astImportAnalyzer';
 import { runEslintOnFile } from '../../src/features/diagnostics/infrastructure/browserEslintRunner';
 import { formatCodeWithPrettier } from '../../src/features/diagnostics/infrastructure/prettierFormatter';
+import { PRACTICE_EXERCISES } from '../../src/features/practice/domain/practiceScenarios';
 import { runWorkspaceTests } from '../../src/features/unit-testing/infrastructure/browserTestRunner';
+import { TEST_RUNNER_TYPING_LIB } from '../../src/shared/data/packageTypings';
 import { BUILTIN_SNIPPETS, formatSnippetPreview } from '../../src/shared/data/snippets';
 
 describe('Diagnostics, Snippets, Execution Adapter, and Unit Test Runner', () => {
@@ -74,5 +77,50 @@ describe('Diagnostics, Snippets, Execution Adapter, and Unit Test Runner', () =>
     });
     expect(testResults).toHaveLength(1);
     expect(testResults[0].status).toBe('passed');
+  });
+
+  it('provides global test runner typings without TS2582 and showcases shortcuts in Practice Exercise 1', () => {
+    const testSource = `${TEST_RUNNER_TYPING_LIB}\n${PRACTICE_EXERCISES[0].starterFiles['/App.test.tsx']}`;
+    const host = ts.createCompilerHost({ noEmit: true, jsx: ts.JsxEmit.ReactJSX });
+    const origGetSourceFile = host.getSourceFile.bind(host);
+    host.getSourceFile = (fileName, languageVersion) => {
+      if (fileName === '/virtual-app.test.tsx') {
+        return ts.createSourceFile(fileName, testSource, languageVersion, true, ts.ScriptKind.TSX);
+      }
+      if (fileName === '/App.tsx' || fileName === './App') {
+        return ts.createSourceFile(
+          fileName,
+          'export default function App() { return null; }',
+          languageVersion,
+          true,
+          ts.ScriptKind.TSX
+        );
+      }
+      return origGetSourceFile(fileName, languageVersion);
+    };
+    host.fileExists = (f) =>
+      f === '/virtual-app.test.tsx' || f === '/App.tsx' || f === './App' || ts.sys.fileExists(f);
+
+    const program = ts.createProgram(
+      ['/virtual-app.test.tsx'],
+      {
+        noEmit: true,
+        strict: true,
+        jsx: ts.JsxEmit.ReactJSX,
+        target: ts.ScriptTarget.ES2020,
+        module: ts.ModuleKind.ESNext,
+        skipLibCheck: true,
+      },
+      host
+    );
+
+    const sourceFile = program.getSourceFile('/virtual-app.test.tsx');
+    const diags = program.getSemanticDiagnostics(sourceFile);
+    const unresolvedTestNames = diags.filter((d) => d.code === 2582 || d.code === 2304);
+    expect(unresolvedTestNames).toHaveLength(0);
+
+    const practiceStarter = PRACTICE_EXERCISES[0].starterFiles['/App.tsx'];
+    expect(practiceStarter).toContain('state');
+    expect(practiceStarter).toContain('rnf');
   });
 });
