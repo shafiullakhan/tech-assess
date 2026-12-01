@@ -497,6 +497,31 @@ export function PracticePortal({ preferences, onExit }: PracticePortalProps) {
               ))}
             </div>
           )}
+
+          <div
+            className={`rounded-lg border p-3 text-[11px] space-y-1.5 ${
+              isDark ? 'bg-[#111215] border-[#26272d]' : 'bg-gray-50 border-gray-200'
+            }`}
+          >
+            <div className="font-semibold">Editor Snippet Shortcuts</div>
+            <p className="opacity-75 leading-relaxed">
+              Type a keyword on any blank line and press <kbd className="font-mono">Tab</kbd> or{' '}
+              <kbd className="font-mono">Ctrl+Space</kbd>:
+            </p>
+            <ul className="space-y-1 opacity-85 font-mono text-[10px]">
+              <li>
+                <span className="text-sky-400">state</span> ·{' '}
+                <span className="text-sky-400">effect</span> ·{' '}
+                <span className="text-sky-400">memo</span> ·{' '}
+                <span className="text-sky-400">callback</span> — Hooks
+              </li>
+              <li>
+                <span className="text-emerald-400">rnf</span> ·{' '}
+                <span className="text-emerald-400">component</span> ·{' '}
+                <span className="text-emerald-400">props</span> — Components
+              </li>
+            </ul>
+          </div>
         </aside>
 
         {/* Center: Shared Monaco Editor + Action Bar */}
