@@ -96,7 +96,7 @@ function CandidateAssessmentRoute({ isDark }: { isDark: boolean }) {
 }
 
 /**
- * Single React Router route tree for CodeBench under /codeeditor/.
+ * Single React Router route tree for CodeBench under /tech-assess/.
  */
 export function CodeBenchRoutes({ isDark, preferences, onToggleTheme }: CodeBenchRoutesProps) {
   const navigate = useNavigate();

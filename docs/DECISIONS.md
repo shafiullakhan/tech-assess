@@ -2,7 +2,7 @@
 
 ## 1. Route-Based Portals & GitHub Pages Subpath Routing
 
-- **Decision**: Use a single `BrowserRouter` (`basename="/codeeditor"`) in `src/app/App.tsx` with clean nested routes (`/`, `/practice`, `/assessment`, `/recruiter/*`) and pair it with `public/404.html` + `index.html` history restoration for GitHub Pages subpath hosting.
+- **Decision**: Use a single `BrowserRouter` (`basename="/tech-assess"`) in `src/app/App.tsx` with clean nested routes (`/`, `/practice`, `/assessment`, `/recruiter/*`) and pair it with `public/404.html` + `index.html` history restoration for GitHub Pages subpath hosting.
 - **Rationale**: Preserves clean URLs, browser back/forward navigation, and direct route reloads on static GitHub Pages without introducing hash URLs (`/#/`) or a secondary router.
 
 ## 2. Local-Only Browser Execution & Persistence

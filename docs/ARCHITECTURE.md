@@ -6,10 +6,10 @@ CodeBench is a **route-driven, feature-first Clean Architecture browser applicat
 
 ```text
 public/
-  404.html                   # GitHub Pages SPA path restoration redirect (/codeeditor/ subpath)
+  404.html                   # GitHub Pages SPA path restoration redirect (/tech-assess/ subpath)
 src/
   app/
-    App.tsx                  # Root BrowserRouter (basename="/codeeditor") & shared preference state
+    App.tsx                  # Root BrowserRouter (basename="/tech-assess") & shared preference state
     router/AppRoutes.tsx     # Single centralized route tree (/, /practice, /assessment, /recruiter/*)
     layouts/RecruiterLayout.tsx # Recruiter shell: persistent DashboardSidebar, mobile drawer, breadcrumbs & Outlet
     config/assessmentConfigs.ts # Empty by policy; assessments are authored by recruiters
@@ -39,10 +39,10 @@ src/
 
 ## 2. Routing & Portal Separation
 
-- **Landing (`/codeeditor/`)**: Role-separated entry cards linking cleanly to Practice, Candidate Assessment, and Recruiter Console.
-- **Practice (`/codeeditor/practice`)**: Self-contained Practice header + guided 5-step stepper + reused `MonacoCodeEditor`, `ExecutionOutputPanel`, and `TestRunnerPanel`.
-- **Candidate Assessment (`/codeeditor/assessment`)**: Zero recruiter chrome or navigation; locked inside setup gates and distraction-free timed workspace.
-- **Recruiter Console (`/codeeditor/recruiter/*`)**: Nested routes (`/recruiter`, `/recruiter/questions`, `/recruiter/questions/new`, `/recruiter/assessments`, `/recruiter/assessments/new`, `/recruiter/candidates`, `/recruiter/results`) rendered inside `RecruiterLayout`.
+- **Landing (`/tech-assess/`)**: Role-separated entry cards linking cleanly to Practice, Candidate Assessment, and Recruiter Console.
+- **Practice (`/tech-assess/practice`)**: Self-contained Practice header + guided 5-step stepper + reused `MonacoCodeEditor`, `ExecutionOutputPanel`, and `TestRunnerPanel`.
+- **Candidate Assessment (`/tech-assess/assessment`)**: Zero recruiter chrome or navigation; locked inside setup gates and distraction-free timed workspace.
+- **Recruiter Console (`/tech-assess/recruiter/*`)**: Nested routes (`/recruiter`, `/recruiter/questions`, `/recruiter/questions/new`, `/recruiter/assessments`, `/recruiter/assessments/new`, `/recruiter/candidates`, `/recruiter/results`) rendered inside `RecruiterLayout`.
 
 ## 3. Dependency Direction & Data Ownership
 

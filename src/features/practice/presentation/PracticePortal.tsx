@@ -54,7 +54,7 @@ function createInitialActiveFiles(): Record<string, string> {
 }
 
 /**
- * Simplified 3-5 minute guided Practice environment (/codeeditor/practice).
+ * Simplified 3-5 minute guided Practice environment (/tech-assess/practice).
  * Completely isolated from assessment timers, strict monitoring, clipboard restrictions,
  * and recruiter evaluation storage.
  */
