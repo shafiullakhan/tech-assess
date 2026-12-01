@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Moon, PanelRight, Send, Settings, Sun } from 'lucide-react';
+import { SaveStatus } from '../../../shared/components/SaveStatus';
 import { MonitoringStatusBadge } from '../../monitoring/presentation/MonitoringStatusBadge';
 import { QuestionDefinition } from '../../questions/domain/entities';
 import { GlobalAssessmentTimer } from '../../timer/presentation/GlobalAssessmentTimer';
@@ -45,12 +46,6 @@ export function AssessmentHeader({
   const [confirmingSubmit, setConfirmingSubmit] = useState(false);
 
   const activePart = config.parts.find((p) => p.id === activeQuestion.partId) ?? config.parts[0];
-  const savedText = lastSavedAt
-    ? `Saved ${new Date(lastSavedAt).toLocaleTimeString([], {
-        hour: 'numeric',
-        minute: '2-digit',
-      })}`
-    : 'Autosave active';
 
   return (
     <header
@@ -64,8 +59,10 @@ export function AssessmentHeader({
         <div className="text-[13px] font-semibold tracking-tight truncate">
           {activePart?.title ?? config.title}
         </div>
-        <div className="text-[11px] text-gray-500 truncate">
-          {config.roleLabel} · {savedText}
+        <div className="text-[11px] text-gray-500 flex items-center gap-2 truncate">
+          <span>{config.roleLabel}</span>
+          <span>·</span>
+          <SaveStatus lastSavedAt={lastSavedAt} />
         </div>
       </div>
 

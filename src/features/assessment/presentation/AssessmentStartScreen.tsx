@@ -1,24 +1,16 @@
-import { ArrowRight, BookOpen, Code2, Lock, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { BookOpen, Code2, Lock, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { PortalCard } from '../../../shared/components/PortalCard';
 
 interface AssessmentStartScreenProps {
   isDark: boolean;
-  onEnterPractice: () => void;
-  onEnterAssessment: () => void;
-  onEnterRecruiter: () => void;
   onToggleTheme: () => void;
 }
 
 /**
- * Role-based entry portal cleanly separating Practice Mode, Candidate Assessment Portal,
- * and Recruiter Dashboard.
+ * Main portal landing page (/codeeditor/) providing direct route entry into Practice,
+ * Candidate Assessment, and Recruiter Dashboard without fabricated data.
  */
-export function AssessmentStartScreen({
-  isDark,
-  onEnterPractice,
-  onEnterAssessment,
-  onEnterRecruiter,
-  onToggleTheme,
-}: AssessmentStartScreenProps) {
+export function AssessmentStartScreen({ isDark, onToggleTheme }: AssessmentStartScreenProps) {
   return (
     <main
       className={`min-h-screen flex flex-col ${
@@ -37,7 +29,7 @@ export function AssessmentStartScreen({
           <div>
             <div className="font-bold text-sm tracking-tight">CodeBench</div>
             <div className="text-[11px] opacity-65">
-              React & React Native Technical Assessment Platform
+              React &amp; React Native Technical Assessment Platform
             </div>
           </div>
         </div>
@@ -56,108 +48,54 @@ export function AssessmentStartScreen({
         <div className="space-y-2 max-w-2xl">
           <h1 className="text-2xl font-bold tracking-tight">Choose Your Workspace Experience</h1>
           <p className="text-sm opacity-75 leading-relaxed">
-            CodeBench separates unrestricted candidate onboarding practice, monitored timed
-            assessments, and local recruiter authoring &amp; review workflows.
+            CodeBench separates unrestricted candidate onboarding practice, timed candidate
+            assessments, and recruiter assessment authoring and evaluation workflows.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* 1. Practice Portal */}
-          <article
-            className={`rounded-2xl border p-6 flex flex-col justify-between gap-5 ${
-              isDark
-                ? 'bg-[#17181c] border-[#26272d] hover:border-emerald-500/60'
-                : 'bg-white border-gray-200 hover:border-emerald-400 shadow-xs'
-            }`}
-          >
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <BookOpen className="w-5 h-5 text-emerald-400" />
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600/20 text-emerald-400">
-                  ~3–5 min
-                </span>
-              </div>
-              <h2 className="text-base font-bold">Practice Portal</h2>
-              <p className="text-xs opacity-75 leading-relaxed">
-                Short guided walkthrough to test editing, live code execution, syntax diagnostics,
-                and question switching. Unrestricted clipboard; never recorded.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onEnterPractice}
-              className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
-            >
-              <span>Start Guided Practice</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </article>
+          <PortalCard
+            icon={<BookOpen className="w-5 h-5 text-emerald-400" />}
+            badge="~3–5 min"
+            badgeClassName="bg-emerald-600/20 text-emerald-400"
+            title="Practice Portal"
+            description="Short 5-step guided walkthrough covering code editing, execution output, diagnostics, unit testing, and submission. Unrestricted clipboard; never recorded."
+            actionLabel="Start Guided Practice"
+            to="/practice"
+            buttonClassName="bg-emerald-600 hover:bg-emerald-500 text-white"
+            accentBorderClassName="hover:border-emerald-500/60"
+            isDark={isDark}
+          />
 
-          {/* 2. Candidate Assessment Portal */}
-          <article
-            className={`rounded-2xl border p-6 flex flex-col justify-between gap-5 ${
-              isDark
-                ? 'bg-[#17181c] border-[#26272d] hover:border-blue-500/60'
-                : 'bg-white border-gray-200 hover:border-blue-400 shadow-xs'
-            }`}
-          >
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <ShieldCheck className="w-5 h-5 text-blue-400" />
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-600/20 text-blue-400">
-                  Controlled
-                </span>
-              </div>
-              <h2 className="text-base font-bold">Candidate Assessment</h2>
-              <p className="text-xs opacity-75 leading-relaxed">
-                Timed coding assessment with minimal starter code, fullscreen verification, visible
-                deviation monitoring, and question-scoped clipboard isolation.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onEnterAssessment}
-              className="inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
-            >
-              <span>Enter Assessment</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </article>
+          <PortalCard
+            icon={<ShieldCheck className="w-5 h-5 text-blue-400" />}
+            badge="Controlled"
+            badgeClassName="bg-blue-600/20 text-blue-400"
+            title="Candidate Assessment"
+            description="Distraction-minimised timed coding assessment with minimal starter code, per-question isolated sessions, autosave recovery, and monitoring controls."
+            actionLabel="Enter Assessment"
+            to="/assessment"
+            buttonClassName="bg-blue-600 hover:bg-blue-500 text-white"
+            accentBorderClassName="hover:border-blue-500/60"
+            isDark={isDark}
+          />
 
-          {/* 3. Recruiter Dashboard */}
-          <article
-            className={`rounded-2xl border p-6 flex flex-col justify-between gap-5 ${
+          <PortalCard
+            icon={<Lock className="w-5 h-5 text-amber-400" />}
+            badge="Recruiter Console"
+            badgeClassName="bg-amber-600/20 text-amber-400"
+            title="Recruiter Dashboard"
+            description="Author and validate questions from scratch or copy/paste, build immutable assessments, manage candidate invitations, and review submitted code evidence."
+            actionLabel="Open Recruiter Dashboard"
+            to="/recruiter"
+            buttonClassName={
               isDark
-                ? 'bg-[#17181c] border-[#26272d] hover:border-amber-500/60'
-                : 'bg-white border-gray-200 hover:border-amber-400 shadow-xs'
-            }`}
-          >
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <Lock className="w-5 h-5 text-amber-400" />
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-600/20 text-amber-400">
-                  Recruiter Only
-                </span>
-              </div>
-              <h2 className="text-base font-bold">Recruiter Dashboard</h2>
-              <p className="text-xs opacity-75 leading-relaxed">
-                Manage assessments, author/copy-paste/validate immutable question versions, inspect
-                candidate timelines, and complete rubric evaluations.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onEnterRecruiter}
-              className={`inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-lg text-xs font-semibold border cursor-pointer ${
-                isDark
-                  ? 'border-[#3f3f46] bg-[#1f2026] hover:bg-[#2a2c34] text-white'
-                  : 'border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-900'
-              }`}
-            >
-              <span>Open Recruiter Dashboard</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </article>
+                ? 'border border-[#3f3f46] bg-[#1f2026] hover:bg-[#2a2c34] text-white'
+                : 'border border-gray-300 bg-gray-50 hover:bg-gray-100 text-gray-900'
+            }
+            accentBorderClassName="hover:border-amber-500/60"
+            isDark={isDark}
+          />
         </div>
       </div>
     </main>

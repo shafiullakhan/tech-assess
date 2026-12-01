@@ -1,95 +1,197 @@
+import { Framework, Language } from '../../../core/types/common';
+
 /**
- * Short 3-5 minute guided practice items for candidate onboarding.
- * Practice mode never triggers monitoring or writes to assessment/recruiter stores.
+ * Defines a short guided onboarding exercise for the Practice Portal.
+ * Practice exercises are isolated from Candidate Assessment monitoring and Recruiter storage.
  */
-export interface PracticeStepQuestion {
+export interface PracticeExercise {
   id: string;
   order: number;
   title: string;
-  goal: string;
-  tip: string;
-  starterFiles: Record<string, string>;
+  description: string;
+  instructions: string[];
+  expectedOutput: string;
+  framework: Framework;
+  language: Language;
   entryFile: string;
+  starterFiles: Record<string, string>;
 }
 
-export const PRACTICE_QUESTIONS: PracticeStepQuestion[] = [
+export interface PracticeTutorialStep {
+  step: number;
+  title: string;
+  summary: string;
+  details: string[];
+  recommendedTab?: 'preview' | 'diagnostics' | 'tests';
+}
+
+export const PRACTICE_TUTORIAL_STEPS: PracticeTutorialStep[] = [
   {
-    id: 'practice-1',
+    step: 1,
+    title: 'Step 1 — Understand the question',
+    summary:
+      'Review the task title, problem description, bullet instructions, and expected output.',
+    details: [
+      'The left Question Panel lists every requirement and acceptance check for the active exercise.',
+      'Your goal here is to implement Greeting so App renders "Hello, CodeBench!".',
+    ],
+  },
+  {
+    step: 2,
+    title: 'Step 2 — Explore the editor',
+    summary:
+      'Edit TypeScript starter code with syntax highlighting, IntelliSense, formatting, and file tabs.',
+    details: [
+      'Use the file tabs above the editor to inspect /App.tsx and /App.test.tsx.',
+      'Click Format to apply Prettier formatting, or introduce a typo to see inline diagnostics.',
+    ],
+    recommendedTab: 'diagnostics',
+  },
+  {
+    step: 3,
+    title: 'Step 3 — Run the code',
+    summary: 'Execute your component in Output Preview and inspect compilation or runtime errors.',
+    details: [
+      'Click Run Code to render the implementation in the Output panel.',
+      'Missing imports, TypeScript mismatches, and syntax errors appear immediately in Diagnostics.',
+    ],
+    recommendedTab: 'preview',
+  },
+  {
+    step: 4,
+    title: 'Step 4 — Use the test panel',
+    summary: 'Run the bundled unit tests to verify behavior and inspect failing assertions.',
+    details: [
+      'Click Run Tests to execute /App.test.tsx against your implementation.',
+      'Before implementing Greeting, the assertion fails cleanly showing what behavior is missing.',
+    ],
+    recommendedTab: 'tests',
+  },
+  {
+    step: 5,
+    title: 'Step 5 — Navigate and submit',
+    summary:
+      'Switch between practice exercises preserving your code, reset if needed, and finish practice.',
+    details: [
+      'Select Exercise 2 below and return to Exercise 1 to see each file session preserved.',
+      'Click Submit Practice to view completion confirmation. Practice never saves to recruiter results.',
+    ],
+  },
+];
+
+export const PRACTICE_EXERCISES: PracticeExercise[] = [
+  {
+    id: 'practice-greeting',
     order: 1,
-    title: '1. Edit, Check Syntax & Run',
-    goal: 'Fix the syntax/value below or increment the step to +2, then click Run Preview to see live output.',
-    tip: 'Notice how syntax errors appear inline without blocking editing. Clipboard copy/paste is unrestricted in Practice Mode.',
-    entryFile: '/App.jsx',
+    title: 'Create a Greeting Component',
+    description:
+      'Create a simple React component that accepts a name and displays a personalised greeting.',
+    instructions: [
+      'Create a reusable Greeting component.',
+      'Accept a name property.',
+      'Display Hello, {name}!',
+      'Use TypeScript for the component props.',
+    ],
+    expectedOutput: 'Hello, CodeBench!',
+    framework: 'react-native',
+    language: 'typescript',
+    entryFile: '/App.tsx',
     starterFiles: {
-      '/index.jsx': `import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+      '/index.tsx': `import { AppRegistry } from 'react-native-web';
 import App from './App';
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+AppRegistry.registerComponent('CodeBenchPractice', () => App);
+AppRegistry.runApplication('CodeBenchPractice', {
+  rootTag: document.getElementById('root'),
+});
 `,
-      '/App.jsx': `import { useState } from 'react';
+      '/App.tsx': `import React from 'react';
+import { View, Text } from 'react-native';
+
+interface GreetingProps {
+  name: string;
+}
+
+function Greeting({ name }: GreetingProps) {
+  // Implement the greeting
+  return <View />;
+}
 
 export default function App() {
-  const [count, setCount] = useState(0);
-
-  // Try introducing a typo (e.g. remove a semicolon or use "var") to view diagnostics,
-  // or change + 1 to + 2 and click Run Preview.
-  return (
-    <main style={{ padding: 24, fontFamily: 'sans-serif', color: '#f8fafc', background: '#0f172a', minHeight: '100vh' }}>
-      <h2>Practice Exercise 1: Counter</h2>
-      <p>Current value: <strong>{count}</strong></p>
-      <button
-        onClick={() => setCount((c) => c + 1)}
-        style={{ padding: '8px 16px', borderRadius: 8, background: '#2563eb', color: '#fff', border: 'none', cursor: 'pointer' }}
-      >
-        Increment
-      </button>
-    </main>
-  );
+  return <Greeting name="CodeBench" />;
 }
+`,
+      '/App.test.tsx': `import App from './App';
+
+function extractText(node: unknown): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractText).join('');
+  if (node && typeof node === 'object') {
+    const el = node as { type?: unknown; props?: { children?: unknown } };
+    if (typeof el.type === 'function') {
+      return extractText((el.type as (p: unknown) => unknown)(el.props));
+    }
+    if (el.props && el.props.children !== undefined) {
+      return extractText(el.props.children);
+    }
+  }
+  return '';
+}
+
+describe('Greeting Component', () => {
+  it('renders Hello, CodeBench! using the name prop', () => {
+    const text = extractText(App());
+    expect(text).toContain('Hello, CodeBench!');
+  });
+});
 `,
     },
   },
   {
-    id: 'practice-2',
+    id: 'practice-navigation',
     order: 2,
-    title: '2. Question Navigation & Finish',
-    goal: 'Switch back and forth between Exercise 1 and Exercise 2 to see how each question keeps its own code, then finish the walkthrough.',
-    tip: 'In an actual assessment, a global countdown timer continues across switches and answers are autosaved.',
-    entryFile: '/App.jsx',
+    title: 'Multi-Question Switch Check',
+    description:
+      'Practice switching between questions while confirming each exercise preserves its own code.',
+    instructions: [
+      'Edit the heading text or status message below.',
+      'Switch back to Exercise 1 ("Create a Greeting Component") to confirm your code is intact.',
+    ],
+    expectedOutput: 'Ready for Assessment',
+    framework: 'react-native',
+    language: 'typescript',
+    entryFile: '/App.tsx',
     starterFiles: {
-      '/index.jsx': `import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+      '/index.tsx': `import { AppRegistry } from 'react-native-web';
 import App from './App';
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);
+AppRegistry.registerComponent('CodeBenchPractice', () => App);
+AppRegistry.runApplication('CodeBenchPractice', {
+  rootTag: document.getElementById('root'),
+});
 `,
-      '/App.jsx': `import { useState } from 'react';
+      '/App.tsx': `import React from 'react';
+import { View, Text } from 'react-native';
+
+export function getStatusLabel(ready: boolean): string {
+  return ready ? 'Ready for Assessment' : 'Practicing';
+}
 
 export default function App() {
-  const [name, setName] = useState('Developer');
-
   return (
-    <main style={{ padding: 24, fontFamily: 'sans-serif', color: '#f8fafc', background: '#0f172a', minHeight: '100vh' }}>
-      <h2>Practice Exercise 2: Greeting</h2>
-      <input
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        placeholder="Your name"
-        style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid #334155', background: '#1e293b', color: '#fff' }}
-      />
-      <p style={{ marginTop: 12 }}>Welcome to CodeBench, {name || 'Guest'}!</p>
-    </main>
+    <View style={{ padding: 20 }}>
+      <Text>{getStatusLabel(true)}</Text>
+    </View>
   );
 }
+`,
+      '/App.test.tsx': `import { getStatusLabel } from './App';
+
+describe('Status check', () => {
+  it('returns Ready for Assessment when ready is true', () => {
+    expect(getStatusLabel(true)).toBe('Ready for Assessment');
+  });
+});
 `,
     },
   },

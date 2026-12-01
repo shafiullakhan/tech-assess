@@ -129,7 +129,47 @@ export async function runWorkspaceTests(files: Record<string, string>): Promise<
     const expect = (actual: unknown) => createExpect(actual);
 
     const resolveRelativeModule = (specifier: string): unknown => {
-      if (!specifier.startsWith('.')) return {};
+      if (!specifier.startsWith('.')) {
+        if (specifier === 'react/jsx-runtime' || specifier === 'react/jsx-dev-runtime') {
+          const jsx = (type: unknown, props: Record<string, unknown> | null) => ({
+            type,
+            props: props ?? {},
+          });
+          return { jsx, jsxs: jsx, jsxDEV: jsx, Fragment: 'Fragment' };
+        }
+        if (specifier === 'react') {
+          return {
+            default: {
+              createElement: (
+                type: unknown,
+                props: Record<string, unknown> | null,
+                ...children: unknown[]
+              ) => ({ type, props: { ...(props ?? {}), children } }),
+              useState: <T>(initial: T) => [initial, () => {}],
+              useMemo: <T>(fn: () => T) => fn(),
+              useCallback: <T>(fn: T) => fn,
+              useEffect: () => {},
+              Fragment: 'Fragment',
+            },
+            useState: <T>(initial: T) => [initial, () => {}],
+            useMemo: <T>(fn: () => T) => fn(),
+            useCallback: <T>(fn: T) => fn,
+            useEffect: () => {},
+          };
+        }
+        if (specifier === 'react-native' || specifier === 'react-native-web') {
+          return {
+            View: 'View',
+            Text: 'Text',
+            Pressable: 'Pressable',
+            TextInput: 'TextInput',
+            FlatList: 'FlatList',
+            SectionList: 'SectionList',
+            ActivityIndicator: 'ActivityIndicator',
+          };
+        }
+        return {};
+      }
       const dir = filePath.split('/').slice(0, -1).join('/') || '';
       const cleanSpec = specifier.replace(/^\.\//, '');
       const candidates = [

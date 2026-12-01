@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 const basePath =
   (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
-    ?.VITE_BASE_PATH || '/';
+    ?.VITE_BASE_PATH || '/codeeditor/';
 
 export default defineConfig({
   base: basePath,

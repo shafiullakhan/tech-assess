@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { RecruiterDashboard } from '../../src/features/recruiter-dashboard/presentation/RecruiterDashboard';
 import { CandidateConfirmationScreen } from '../../src/features/submissions/presentation/CandidateConfirmationScreen';
 
@@ -34,7 +35,11 @@ describe('Candidate and Recruiter Experience Separation', () => {
   });
 
   it('renders empty recruiter dashboard state with zero preloaded assessments or synthetic records', async () => {
-    render(<RecruiterDashboard isDark={true} onExit={vi.fn()} />);
+    render(
+      <MemoryRouter>
+        <RecruiterDashboard section="overview" isDark={true} />
+      </MemoryRouter>
+    );
 
     expect(await screen.findByText(/Welcome to Your Recruiter Workspace/i)).toBeInTheDocument();
     expect(

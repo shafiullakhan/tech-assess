@@ -1,25 +1,49 @@
 # CodeBench — Recruiter-Authored Coding Assessment & Practice Platform
 
-CodeBench is a **100% browser-local** React and React Native coding assessment and practice platform built around **recruiter-authored assessments** and **candidate-code-driven evaluation**. Zero predefined assessment packages or sample question collections are shipped.
+CodeBench is a **100% browser-local**, route-driven React and React Native coding assessment and practice platform built around **recruiter-authored assessments** and **candidate-code-driven evaluation**. Zero predefined assessment packages or sample question collections are shipped.
 
-## Product Portals
+## Application Routes (`/codeeditor/`)
 
-1. **Practice Portal (`PracticePortal`)**
-   - Short ~3–5 minute guided environment walkthrough covering code editing, output preview, inline error indicators, step navigation, timer awareness, and completion.
-   - Unrestricted editing and clipboard usage; never monitored, scored, or persisted to recruiter records.
-   - Displays a clear notice that real assessments enforce stricter controls.
-2. **Candidate Assessment Portal (`PreAssessmentFlow` + `AssessmentWorkspace`)**
-   - Pre-assessment flow: Published Assessment selection -> Monitoring Rules & Privacy Disclosure acknowledgement -> Browser Check -> user-gesture Fullscreen gate before timer start. Displays a clean empty state when no published assessments exist yet.
-   - Independent per-question files/diagnostics/tests, deadline timer (`deadlineAt`), IndexedDB autosave & session recovery, visible monitoring badge, question-scoped internal clipboard isolation, and score-free submission confirmation (`CandidateConfirmationScreen`) storing an immutable submission snapshot.
-3. **Recruiter Dashboard (`RecruiterDashboard` + `QuestionAuthoringPanel`)**
-   - Starts completely empty for new accounts with clear **Create Question** and **Create Assessment** actions.
-   - **Manual Question Bank**: Supports **Write from Scratch** and **Copy & Paste Existing Content** only (no preloaded libraries, templates, or auto-generation), custom weighted evaluation rubrics totaling `100%`, field-level + summary validation before publishing, candidate preview, and immutable question versions (`v1` -> `v2`).
-   - **Manual Assessment Builder**: Recruiters explicitly pick, order, weight, and confirm questions to publish immutable assessment versions (`v1` -> `v2`), manage Draft/Published/Paused/Archived states, and create local candidate invitations.
-   - **Candidate-Code-Driven Evaluation**: Preserves immutable candidate source snapshots, compiler diagnostics, and test results. Separates objective automated checks (never fabricated when tests were not executed) from human engineering judgement, requiring explicit evidence references per criterion score.
+CodeBench uses React Router (`BrowserRouter` with `basename="/codeeditor"`) paired with a `404.html` GitHub Pages SPA fallback so clean URLs, bookmarks, and browser refreshes work across all routes:
+
+| Route | Portal / View |
+|---|---|
+| `/codeeditor/` | Main portal landing page (`AssessmentStartScreen`) |
+| `/codeeditor/practice` | Guided 5-step Practice Tutorial (`PracticePortal`) |
+| `/codeeditor/assessment` | Candidate Pre-Assessment Gate & Workspace (`PreAssessmentFlow` / `AssessmentWorkspace`) |
+| `/codeeditor/recruiter` | Recruiter Dashboard overview (`RecruiterLayout` + `RecruiterDashboard`) |
+| `/codeeditor/recruiter/questions` | Question Bank (`QuestionAuthoringPanel`) |
+| `/codeeditor/recruiter/questions/new` | Create Question (`QuestionAuthoringPanel` in new draft mode) |
+| `/codeeditor/recruiter/assessments` | Assessment Management |
+| `/codeeditor/recruiter/assessments/new` | Create Assessment builder |
+| `/codeeditor/recruiter/candidates` | Candidate Session Management |
+| `/codeeditor/recruiter/results` | Candidate Evaluation & Results (supports `?session=<id>` deep-linking) |
+
+## Product Portals & Distinct Layouts
+
+1. **Main Portal Landing Page (`/codeeditor/`)**
+   - Role-separated `PortalCard` entry points for **Practice Portal**, **Candidate Assessment**, and **Recruiter Console**, plus quick access links (`Continue Assessment`, `Question Bank`, `Create Assessment`, `Evaluate Results`) and theme toggling.
+2. **Guided Practice Portal (`/codeeditor/practice`)**
+   - Short ~3–5 minute 5-step guided onboarding tutorial centered on **Create a Greeting Component** (`Greeting({ name }: GreetingProps)` in React Native + TypeScript):
+     1. Read the Problem
+     2. Edit the Starter Code
+     3. Run Code & Observe Output
+     4. Run Unit Tests & Fix Mistakes
+     5. Submit Practice Session
+   - Includes **Skip Tutorial**, **Run Code**, **Run Tests** (powered by the in-browser test runner with virtual React Native/JSX test shims), **Reset Code**, **Submit Practice**, **Restart Practice**, and **Exit Practice**.
+   - Unrestricted editing and clipboard usage; never monitored, scored, or persisted to recruiter records, with explicit disclosure that real assessments enforce stricter rules.
+3. **Candidate Assessment Portal (`/codeeditor/assessment`)**
+   - Clean, distraction-free flow with **no recruiter navigation**: Published Assessment selection (or explicit empty state when none are published) -> Monitoring Rules & Privacy Disclosure -> Browser Check -> user-gesture Fullscreen gate before timer start.
+   - Independent per-question files/diagnostics/tests, `deadlineAt`-backed timer, IndexedDB autosave & `SaveStatus`, visible monitoring badge, question-scoped internal clipboard isolation, and score-free submission confirmation (`CandidateConfirmationScreen`).
+4. **Recruiter Console (`/codeeditor/recruiter/*`)**
+   - Persistent `DashboardSidebar` navigation, responsive mobile drawer, breadcrumbs, `PageHeader`, `EmptyState` / `LoadingState` / `ErrorState` views, and explicit `ConfirmationDialog` before publishing immutable assessments.
+   - **Manual Question Bank**: Supports **Write from Scratch** and **Copy & Paste Existing Content** only (with validation rejecting empty or unmappable paste content rather than silently discarding data), custom weighted evaluation rubrics totaling `100%`, field-level + summary validation before publishing, candidate preview, and immutable question versions (`v1` -> `v2`).
+   - **Manual Assessment Builder**: Recruiters pick, order, weight, review derived total score, confirm in a pre-publish summary dialog, and publish immutable assessment versions (`v1` -> `v2`), manage Draft/Published/Paused/Archived states, and create local candidate invitations.
+   - **Candidate-Code-Driven Evaluation**: Preserves immutable candidate source snapshots, compiler diagnostics, and test results. Separates objective automated checks (never fabricated when tests were not executed) from human engineering judgement requiring explicit evidence references per criterion score.
 
 ## Technology Stack
 
-- **Frontend**: React 19, TypeScript (strict), Vite, Tailwind CSS, Zustand, IndexedDB (`idb`) + `localStorage`
+- **Frontend**: React 19, TypeScript (strict), React Router (`react-router-dom`), Vite, Tailwind CSS, Zustand, IndexedDB (`idb`) + `localStorage`
 - **Editor & Browser Runtime**: Monaco Editor (`monaco-editor`, `@monaco-editor/react`), Sandpack (`@codesandbox/sandpack-react`), Prettier, ESLint (`eslint-linter-browserify`)
 - **Testing & Deployment**: Vitest, React Testing Library, GitHub Actions, GitHub Pages
 

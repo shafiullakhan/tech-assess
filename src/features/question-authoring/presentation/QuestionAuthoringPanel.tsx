@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   ClipboardPaste,
@@ -26,6 +26,7 @@ import { QuestionValidationReport, validateAuthoringQuestion } from '../domain/q
 interface QuestionAuthoringPanelProps {
   questions: AuthoringQuestionRecord[];
   isDark: boolean;
+  initialMode?: 'bank' | 'new';
   onSaveQuestion: (question: AuthoringQuestionRecord) => Promise<void>;
 }
 
@@ -117,6 +118,7 @@ function FieldError({ field, report }: { field: string; report: QuestionValidati
 export function QuestionAuthoringPanel({
   questions,
   isDark,
+  initialMode = 'bank',
   onSaveQuestion,
 }: QuestionAuthoringPanelProps) {
   const [draft, setDraft] = useState<AuthoringQuestionRecord>(() => createEmptyQuestion('scratch'));
@@ -130,10 +132,20 @@ export function QuestionAuthoringPanel({
   const [pasteIoExamples, setPasteIoExamples] = useState('');
   const [pasteAcceptanceBlock, setPasteAcceptanceBlock] = useState('');
   const [pasteTestsBlock, setPasteTestsBlock] = useState('');
+  const [pasteError, setPasteError] = useState<string | null>(null);
 
   const [showPreview, setShowPreview] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialMode === 'new') {
+      setDraft(createEmptyQuestion('scratch'));
+      setIsNew(true);
+      setSaveMessage(null);
+      setSaveError(null);
+    }
+  }, [initialMode]);
 
   const existingIds = useMemo(() => new Set(questions.map((q) => q.id)), [questions]);
   const validation = useMemo(
@@ -173,6 +185,21 @@ export function QuestionAuthoringPanel({
   };
 
   const handleApplyPastedContent = () => {
+    setPasteError(null);
+    const hasAnyInput = [
+      pasteDescriptionBlock,
+      pasteInstructionsBlock,
+      pasteStarterCode,
+      pasteIoExamples,
+      pasteAcceptanceBlock,
+      pasteTestsBlock,
+    ].some((v) => v.trim().length > 0);
+
+    if (!hasAnyInput) {
+      setPasteError('Paste question details into at least one field before applying.');
+      return;
+    }
+
     const lines = pasteDescriptionBlock
       .split('\n')
       .map((l) => l.trim())
@@ -180,6 +207,13 @@ export function QuestionAuthoringPanel({
     const derivedTitle = lines[0]?.replace(/^#+\s*/, '') || draft.title;
     const derivedDesc =
       lines.length > 1 ? lines.slice(1).join('\n') : lines[0] || draft.description;
+
+    if (derivedTitle.trim().length < 5 || derivedDesc.trim().length < 15) {
+      setPasteError(
+        'Title (first line, >= 5 chars) and description (>= 15 chars) could not be mapped cleanly.'
+      );
+      return;
+    }
 
     const parsedInstructions = pasteInstructionsBlock
       .split('\n')
@@ -192,6 +226,10 @@ export function QuestionAuthoringPanel({
       .filter(Boolean);
 
     const testKey = Object.keys(draft.testFiles)[0] || '/App.test.tsx';
+    const ioLines = pasteIoExamples
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
 
     setDraft((prev) => ({
       ...prev,
@@ -203,17 +241,25 @@ export function QuestionAuthoringPanel({
         ? { ...prev.starterFiles, [prev.entryFile]: pasteStarterCode }
         : prev.starterFiles,
       inputOutputExamples: pasteIoExamples.trim() || prev.inputOutputExamples,
+      technicalConstraints:
+        ioLines.length > 0
+          ? [...(prev.technicalConstraints ?? []), ...ioLines]
+          : prev.technicalConstraints,
       acceptanceCriteria: parsedAcceptance.length > 0 ? parsedAcceptance : prev.acceptanceCriteria,
       expectedBehavior:
         prev.expectedBehavior ||
-        (parsedAcceptance[0] ?? (derivedDesc.length >= 10 ? derivedDesc : '')),
+        (parsedAcceptance.length > 0
+          ? parsedAcceptance.join('\n')
+          : derivedDesc.length >= 10
+            ? derivedDesc
+            : ''),
       testFiles: pasteTestsBlock.trim()
         ? { ...prev.testFiles, [testKey]: pasteTestsBlock }
         : prev.testFiles,
     }));
 
     setShowPasteModal(false);
-    setSaveMessage('Pasted content loaded into draft editor. Review and refine before saving.');
+    setSaveMessage('Pasted content mapped into draft editor. Review and refine before saving.');
   };
 
   const handleLanguageChange = (lang: Language) => {
@@ -964,6 +1010,15 @@ export function QuestionAuthoringPanel({
                 />
               </label>
             </div>
+
+            {pasteError && (
+              <div
+                role="alert"
+                className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-300"
+              >
+                {pasteError}
+              </div>
+            )}
 
             <div className="flex justify-end gap-2">
               <button

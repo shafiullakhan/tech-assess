@@ -12,11 +12,19 @@ import { QuestionAuthoringPanel } from '../../src/features/question-authoring/pr
 import { DEFAULT_TIMER_THRESHOLDS } from '../../src/features/timer/domain/timerRules';
 
 vi.mock('../../src/features/code-editor/presentation/MonacoCodeEditor', () => ({
-  MonacoCodeEditor: ({ value, onChange }: { value: string; onChange: (v: string) => void }) => (
+  MonacoCodeEditor: ({
+    files,
+    activeFile,
+    onUpdateFile,
+  }: {
+    files: Record<string, string>;
+    activeFile: string;
+    onUpdateFile: (filePath: string, content: string) => void;
+  }) => (
     <textarea
       aria-label="Mock Code Editor"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
+      value={files[activeFile] ?? ''}
+      onChange={(e) => onUpdateFile(activeFile, e.target.value)}
     />
   ),
 }));
@@ -66,25 +74,73 @@ function makeAssessmentRecord(): AssessmentDefinitionRecord {
   };
 }
 
-describe('Practice Portal, Pre-Assessment Fullscreen Gate & Question Authoring', () => {
-  it('completes short Practice Portal onboarding with clear non-recorded notice and restarts cleanly', () => {
-    render(<PracticePortal preferences={TEST_PREFERENCES} onExit={vi.fn()} />);
+describe('Practice Portal Tutorial, Execution, Reset & Question Authoring', () => {
+  it('walks through the 5-step Greeting tutorial, runs failing then passing tests, resets, skips, and exits cleanly', async () => {
+    const onExit = vi.fn();
+    render(<PracticePortal preferences={TEST_PREFERENCES} onExit={onExit} />);
 
     expect(screen.getByText(/CodeBench Environment Walkthrough/i)).toBeInTheDocument();
-    expect(screen.getByText(/never affects any actual assessment/i)).toBeInTheDocument();
-
     fireEvent.click(screen.getByRole('button', { name: /Start Guided Practice/i }));
+
     expect(screen.getByText(/Practice Mode \(Unrestricted · Not Recorded\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Tutorial: Step 1 of 5/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /Create a Greeting Component/i })
+    ).toBeInTheDocument();
+
+    // Advance through tutorial steps 1 -> 4
+    fireEvent.click(screen.getByRole('button', { name: /Next Step/i }));
+    expect(screen.getByText(/Tutorial: Step 2 of 5/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Next Step/i }));
+    expect(screen.getByText(/Tutorial: Step 3 of 5/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Run Code/i }));
     expect(screen.getByTestId('mock-preview-panel')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Finish Practice/i }));
-    expect(screen.getByText(/Practice Walkthrough Complete/i)).toBeInTheDocument();
-    expect(screen.getByText(/No assessment record created/i)).toBeInTheDocument();
+    // Step 4: Run tests on untouched starter -> fails, then implement Greeting -> passes
+    fireEvent.click(screen.getByRole('button', { name: /Next Step/i }));
+    expect(screen.getByText(/Tutorial: Step 4 of 5/i)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /Run Tests/i })[0]);
+    expect(await screen.findByText(/1 failed/i)).toBeInTheDocument();
+
+    const editor = screen.getByLabelText('Mock Code Editor');
+    fireEvent.change(editor, {
+      target: {
+        value: `import React from 'react';
+import { View, Text } from 'react-native';
+interface GreetingProps { name: string; }
+function Greeting({ name }: GreetingProps) {
+  return <View><Text>Hello, {name}!</Text></View>;
+}
+export default function App() {
+  return <Greeting name="CodeBench" />;
+}`,
+      },
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: /Run Tests/i })[0]);
+    expect(await screen.findByText(/1 passed/i)).toBeInTheDocument();
+
+    // Reset Code restores minimal starter
+    fireEvent.click(screen.getByRole('button', { name: /Reset Code/i }));
+    expect((screen.getByLabelText('Mock Code Editor') as HTMLTextAreaElement).value).toContain(
+      '// Implement the greeting'
+    );
+
+    // Step 5 & Skip Tutorial
+    fireEvent.click(screen.getByRole('button', { name: /Next Step/i }));
+    expect(screen.getByText(/Tutorial: Step 5 of 5/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Skip Tutorial/i }));
+    expect(screen.queryByText(/Tutorial: Step/i)).not.toBeInTheDocument();
+
+    // Submit & Restart & Exit
+    fireEvent.click(screen.getByRole('button', { name: /Submit Practice/i }));
+    expect(screen.getByText(/Practice Complete/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Restart Practice/i }));
-    expect(
-      screen.getByRole('heading', { name: /1\. Edit, Check Syntax & Run/i })
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Tutorial: Step 1 of 5/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Exit Practice/i }));
+    expect(onExit).toHaveBeenCalledTimes(1);
   });
 
   it('shows empty state when zero published assessments exist, and enforces acknowledgement + fullscreen once published', () => {
@@ -118,18 +174,21 @@ describe('Practice Portal, Pre-Assessment Fullscreen Gate & Question Authoring',
     expect(screen.getByText(/Browser Check & Fullscreen Start/i)).toBeInTheDocument();
   });
 
-  it('starts with an empty Question Bank and supports copy/paste authoring, custom weighted rubric, candidate preview, and publish', async () => {
+  it('validates unmappable paste content, supports copy/paste authoring, 100% rubric weights, candidate preview, and publish', async () => {
     const savedQuestions: AuthoringQuestionRecord[] = [];
     const onSave = vi.fn(async (question: AuthoringQuestionRecord) => {
       savedQuestions.push(question);
     });
 
     render(<QuestionAuthoringPanel questions={[]} isDark={true} onSaveQuestion={onSave} />);
-
     expect(screen.getByText(/Question Bank is empty/i)).toBeInTheDocument();
 
-    // Method B: Copy & paste existing question content
+    // Invalid empty paste reports clear error
     fireEvent.click(screen.getByRole('button', { name: /Copy & Paste Question/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Apply to Question/i }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Paste question details/i);
+
+    // Valid paste populates fields cleanly
     fireEvent.change(screen.getByPlaceholderText(/Paged Transaction List/i), {
       target: {
         value:
@@ -149,12 +208,9 @@ describe('Practice Portal, Pre-Assessment Fullscreen Gate & Question Authoring',
     });
     fireEvent.click(screen.getByRole('button', { name: /Apply to Question/i }));
 
-    // Explicitly choose Question Type
     fireEvent.change(screen.getByLabelText(/Question Type/i), {
       target: { value: 'react-component' },
     });
-
-    // Configure Expected Behavior & 100% Rubric Criterion
     fireEvent.change(screen.getByLabelText(/Expected Behaviour/i), {
       target: { value: 'Renders loading state and triggers retry cleanly on click.' },
     });

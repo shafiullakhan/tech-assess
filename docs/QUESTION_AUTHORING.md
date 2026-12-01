@@ -1,11 +1,11 @@
 # CodeBench Question Authoring & Versioning Guide
 
-Recruiters manage coding and attention-to-detail questions locally inside the **Question Bank** tab of `RecruiterDashboard` (`QuestionAuthoringPanel.tsx`). No default questions, question templates, or automatic generation workflows are shipped.
+Recruiters manage coding and attention-to-detail questions locally inside **Question Bank** (`/codeeditor/recruiter/questions`) and **Create Question** (`/codeeditor/recruiter/questions/new`). No default questions, question templates, or automatic generation workflows are shipped.
 
 ## 1. Supported Question Creation Methods
 
 - **Method A — Write from Scratch**: Enter title, description, instructions, expected behavior, technical constraints, explicit question type (`react-component`, `hooks-state`, `api-integration`, `pagination-infinite-scroll`, `list-performance`, `form-validation`, `typescript-modelling`, `component-architecture`, `react-native-web`, `attention-detail`), compatible framework/language, minimal starter code, test specifications, and weighted evaluation rubric criteria totaling `100%`.
-- **Method B — Copy & Paste Existing Question**: Paste existing description, instructions, starter code, input/output examples, acceptance criteria, and test specifications into the modal, load them into the editable draft, and refine before saving.
+- **Method B — Copy & Paste Existing Question**: Paste existing description, instructions, starter code, input/output examples, acceptance criteria, and test specifications into the modal, validate that pasted input contains mappable content (rejecting empty or unmappable input cleanly instead of silently discarding sections), load mapped fields + preserved notes/criteria into the editable draft, and refine before saving.
 
 ## 2. Field-Level & Summary Validation
 
@@ -21,4 +21,4 @@ Recruiters manage coding and attention-to-detail questions locally inside the **
 
 ## 3. Immutable Question & Assessment Versioning
 
-Publishing marks a question or assessment version `isImmutable = true`. Subsequent edits create `v2`, `v3`, etc. inside `PlatformClient` while preserving earlier snapshots so published or active assessments remain unaffected.
+Publishing marks a question or assessment version `isImmutable = true` (with assessments additionally requiring confirmation in `ConfirmationDialog` before publishing). Subsequent edits create `v2`, `v3`, etc. inside `PlatformClient` while preserving earlier snapshots so published or active assessments remain unaffected.
