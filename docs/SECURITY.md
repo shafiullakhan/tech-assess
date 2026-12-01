@@ -4,7 +4,7 @@ CodeBench implements client-side workflow discipline and portal isolation locall
 
 ## 1. Monitoring & Pre-Assessment Disclosure
 
-- **Explicit Disclosure (`/codeeditor/assessment` via `PreAssessmentFlow.tsx`)**: Candidates must review and acknowledge what browser events are observed before the timer starts.
+- **Explicit Disclosure (`/tech-assess/assessment` via `PreAssessmentFlow.tsx`)**: Candidates must review and acknowledge what browser events are observed before the timer starts.
 - **Fullscreen Gate (`useAssessmentMonitor.ts`)**: Strict assessments verify `requestFullscreen()` via direct user gesture (`fullscreenVerifiedAt`).
 - **Observed Browser Signals (`monitoringPolicy.ts`)**:
   - `fullscreen-exit` (`fullscreenchange`)
@@ -18,10 +18,10 @@ CodeBench implements client-side workflow discipline and portal isolation locall
 - **Internal Clipboard Isolation (`clipboardGuard.ts`, `MonacoCodeEditor.tsx`)**:
   - Under `strict-question-scoped`, capture-phase `copy`, `cut`, `paste`, and `drop` handlers keep copied code inside an in-memory buffer scoped to the active `questionId`.
   - Switching questions calls `QuestionClipboardManager.onQuestionSwitch()`, clearing the active buffer and blocking cross-question pastes.
-- **Practice Mode Exemption**: `/codeeditor/practice` (`PracticePortal`) leaves editing and clipboard usage completely unrestricted and never emits monitoring records.
+- **Practice Mode Exemption**: `/tech-assess/practice` (`PracticePortal`) leaves editing and clipboard usage completely unrestricted and never emits monitoring records.
 
 ## 3. Honest Scope & Local-Only Boundaries
 
-1. **No Server Authentication or Remote Enforcement**: All routes, candidate submissions, monitoring logs, and recruiter evaluations run in browser memory, IndexedDB, and `localStorage` on the local machine. Navigating manually to `/codeeditor/recruiter` is separated in UI navigation from candidate routes, not protected by server-side RBAC.
+1. **No Server Authentication or Remote Enforcement**: All routes, candidate submissions, monitoring logs, and recruiter evaluations run in browser memory, IndexedDB, and `localStorage` on the local machine. Navigating manually to `/tech-assess/recruiter` is separated in UI navigation from candidate routes, not protected by server-side RBAC.
 2. **Browser vs. OS Capabilities**: Browser APIs cannot prevent external monitors, secondary devices, OS-wide screen capture, or browser developer tools.
 3. **Browser-Only Execution**: Code execution runs in-browser via Sandpack and a TypeScript-transpiled test runner rather than isolated server containers.

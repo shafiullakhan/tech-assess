@@ -4,11 +4,11 @@ import { useAssessmentStore } from '../features/assessment/application/useAssess
 import { LoadingState } from '../shared/components/LoadingState';
 import { CodeBenchRoutes } from './router/AppRoutes';
 
-const BASENAME = (import.meta.env.BASE_URL || '/codeeditor/').replace(/\/$/, '') || '/codeeditor';
+const BASENAME = (import.meta.env.BASE_URL || '/tech-assess/').replace(/\/$/, '') || '/tech-assess';
 
 /**
  * Root application shell hydrating persisted local state and mounting the single BrowserRouter
- * configured for GitHub Pages subpath (/codeeditor/).
+ * configured for GitHub Pages subpath (/tech-assess/).
  */
 export default function App() {
   const hydrated = useAssessmentStore((s) => s.hydrated);

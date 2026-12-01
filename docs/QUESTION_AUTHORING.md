@@ -1,6 +1,6 @@
 # CodeBench Question Authoring & Versioning Guide
 
-Recruiters manage coding and attention-to-detail questions locally inside **Question Bank** (`/codeeditor/recruiter/questions`) and **Create Question** (`/codeeditor/recruiter/questions/new`). No default questions, question templates, or automatic generation workflows are shipped.
+Recruiters manage coding and attention-to-detail questions locally inside **Question Bank** (`/tech-assess/recruiter/questions`) and **Create Question** (`/tech-assess/recruiter/questions/new`). No default questions, question templates, or automatic generation workflows are shipped.
 
 ## 1. Supported Question Creation Methods
 

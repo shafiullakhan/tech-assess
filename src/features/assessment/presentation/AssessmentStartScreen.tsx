@@ -7,7 +7,7 @@ interface AssessmentStartScreenProps {
 }
 
 /**
- * Main portal landing page (/codeeditor/) providing direct route entry into Practice,
+ * Main portal landing page (/tech-assess/) providing direct route entry into Practice,
  * Candidate Assessment, and Recruiter Dashboard without fabricated data.
  */
 export function AssessmentStartScreen({ isDark, onToggleTheme }: AssessmentStartScreenProps) {
